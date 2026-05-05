@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}NewsPulse Desk{% endblock %}
+
+{% block body %}
+  <main class="paper-shell">
+    <header class="masthead">
+      <div class="date-line">{{ today }}</div>
+      <div class="brand-row">
+        <h1>NewsPulse</h1>
+        <form action="{{ url_for('logout') }}" method="post">
+          <button type="submit">Logout</button>
+        </form>
+      </div>
+      <nav>
+        {% for item in sections %}
+          <a class="{{ 'active' if section == item else '' }}" href="{{ url_for('dashboard', section=item, q=query, saved='1' if saved_only else '') }}">
+            {{ item }}
+          </a>
+        {% endfor %}
+      </nav>
+    </header>
+
+    <section class="control-bar">
+      <form method="get">
+        <input name="q" placeholder="Search headlines, summaries, authors..." value="{{ query }}">
+        <input name="section" type="hidden" value="{{ section }}">
+        <button class="primary-button" type="submit">Search</button>
+      </form>
+      <a class="{{ 'saved-toggle active' if saved_only else 'saved-toggle' }}" href="{{ url_for('dashboard', section=section, q=query, saved='0' if saved_only else '1') }}">
+        Saved {{ saved_count }}
+      </a>
+    </section>
+
+    <section class="edition-stats">
+      <article>
+        <span>Articles</span>
+        <strong>{{ articles|length }}</strong>
+      </article>
+      <article>
+        <span>Saved</span>
+        <strong>{{ saved_count }}</strong>
+      </article>
+      <article>
+        <span>Read time</span>
+        <strong>{{ read_minutes }}m</strong>
+      </article>
+      <article>
+        <span>Section</span>
+        <strong>{{ section }}</strong>
+      </article>
+    </section>
+
+    <section class="front-grid">
+      {% if lead %}
+        <article class="lead-story reveal">
+          <span>{{ lead.section }} / {{ lead.priority }}</span>
+          <h2>{{ lead.title }}</h2>
+          <p>{{ lead.summary }}</p>
+          <small>By {{ lead.author }} / {{ lead.read }} min read</small>
+          <div class="story-actions">
+            <form action="{{ url_for('article_action', article_id=lead.id, action='save') }}" method="post">
+              <button type="submit">{{ "Unsave" if lead.saved else "Save" }}</button>
+            </form>
+          </div>
+        </article>
+      {% else %}
+        <article class="lead-story">
+          <h2>No stories found</h2>
+          <p>Try another search or add a custom article.</p>
+        </article>
+      {% endif %}
+
+      <aside class="side-column">
+        {% for article in side_articles[:3] %}
+          <article class="mini-story reveal">
+            <span>{{ article.section }}</span>
+            <h3>{{ article.title }}</h3>
+            <p>{{ article.summary }}</p>
+            <small>{{ article.read }} min / {{ article.author }}</small>
+          </article>
+        {% endfor %}
+      </aside>
+    </section>
+
+    <section class="news-grid">
+      {% for article in side_articles[3:] %}
+        <article class="story-card reveal">
+          <span>{{ article.section }} / {{ article.priority }}</span>
+          <h3>{{ article.title }}</h3>
+          <p>{{ article.summary }}</p>
+          <small>{{ article.author }} / {{ article.read }} min</small>
+          <div class="story-actions">
+            <form action="{{ url_for('article_action', article_id=article.id, action='save') }}" method="post">
+              <button type="submit">{{ "Saved" if article.saved else "Save" }}</button>
+            </form>
+            <form action="{{ url_for('article_action', article_id=article.id, action='lead') }}" method="post">
+              <button type="submit">Lead</button>
+            </form>
+            <form action="{{ url_for('article_action', article_id=article.id, action='delete') }}" method="post">
+              <button type="submit">Delete</button>
+            </form>
+          </div>
+        </article>
+      {% endfor %}
+    </section>
+
+    <section class="compose-section">
+      <div>
+        <p>Editor desk</p>
+        <h2>Add a bulletin</h2>
+      </div>
+      <form action="{{ url_for('add_article') }}" method="post">
+        <input name="title" placeholder="Headline" required>
+        <input name="summary" placeholder="Summary" required>
+        <input name="section" placeholder="Section" required>
+        <input name="author" placeholder="Author">
+        <select name="priority">
+          <option>Brief</option>
+          <option>Lead</option>
+          <option>Feature</option>
+          <option>Opinion</option>
+        </select>
+        <input name="read" min="1" placeholder="Read minutes" type="number" value="4">
+        <button class="primary-button" type="submit">Publish demo story</button>
+      </form>
+    </section>
+
+    <footer class="ticker">
+      <div>
+        <span>Breaking context</span>
+        <span>Saved reading</span>
+        <span>Section filters</span>
+        <span>Personal desk</span>
+      </div>
+    </footer>
+  </main>
+{% endblock %}

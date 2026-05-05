@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}NewsPulse Access{% endblock %}
+
+{% block body %}
+  <main class="auth-shell">
+    <section class="front-page">
+      <div class="date-line">Tuesday Edition / Original Demo Desk</div>
+      <h1>NewsPulse</h1>
+      <nav>
+        <span>India</span>
+        <span>World</span>
+        <span>Business</span>
+        <span>Science</span>
+        <span>Sports</span>
+      </nav>
+      <article>
+        <p>Lead Story</p>
+        <h2>Build your own morning briefing without the clutter.</h2>
+        <span>Track headlines, save stories, filter sections, and compose a personal news desk.</span>
+      </article>
+    </section>
+
+    <section class="auth-card">
+      <p>reader access</p>
+      <h2>{{ "Create account" if mode == "register" else "Login" }}</h2>
+      <form method="post">
+        <input type="hidden" name="mode" value="{{ mode }}">
+        {% if mode == "register" %}
+          <label>
+            Name
+            <input name="name" placeholder="Your name" type="text">
+          </label>
+        {% endif %}
+        <label>
+          Email
+          <input name="email" placeholder="you@example.com" type="email">
+        </label>
+        <label>
+          Password
+          <input name="password" placeholder="Demo password" type="password">
+        </label>
+        {% if message %}
+          <p class="auth-message">{{ message }}</p>
+        {% endif %}
+        <button class="primary-button" type="submit">
+          {{ "Create desk" if mode == "register" else "Open desk" }}
+          <span>→</span>
+        </button>
+      </form>
+      <form method="post" class="mode-switch">
+        <input type="hidden" name="mode" value="{{ 'login' if mode == 'register' else 'register' }}">
+        <button class="ghost-button" type="submit">
+          {{ "I already have one" if mode == "register" else "Need an account?" }}
+        </button>
+      </form>
+    </section>
+  </main>
+{% endblock %}
